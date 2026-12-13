@@ -1,0 +1,90 @@
+<section class="document-rag" aria-label="Document question answering">
+  <header class="page-heading">
+    <p class="eyebrow">DOCUMENT LIBRARY</p>
+    <h1>Find the answer in your files.</h1>
+    <p class="intro">Index a searchable PDF or DOCX, then ask questions across indexed documents.</p>
+  </header>
+
+  <div class="workflow">
+    <section class="upload-section" aria-labelledby="upload-title">
+      <div class="section-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2 id="upload-title">Add a document</h2>
+          <p>PDF or DOCX, up to 25 MB</p>
+        </div>
+      </div>
+
+      <label class="upload-area" for="document-upload" [class.is-uploading]="uploading()">
+        <span class="upload-title">{{ uploading() ? 'Indexing document…' : 'Choose a PDF or DOCX' }}</span>
+        <span class="upload-hint">Searchable text required</span>
+        <input
+          id="document-upload"
+          type="file"
+          [accept]="acceptedTypes"
+          [disabled]="uploading()"
+          (change)="selectFile($event)">
+      </label>
+
+      <div class="indexed-document" *ngIf="document() as indexed">
+        <span class="file-meta">
+          <strong>{{ indexed.fileName }}</strong>
+          <span>{{ indexed.chunksIndexed }} {{ indexed.chunksIndexed === 1 ? 'chunk' : 'chunks' }} indexed</span>
+        </span>
+        <span class="ready-mark" title="Indexed" aria-label="Indexed"></span>
+      </div>
+    </section>
+
+    <section class="question-section" aria-labelledby="question-title">
+      <div class="section-heading">
+        <span class="step-number">02</span>
+        <div>
+          <h2 id="question-title">Ask the collection</h2>
+          <p>Answers include the passages used as sources</p>
+        </div>
+      </div>
+
+      <form class="question-form" (ngSubmit)="ask()">
+        <label class="visually-hidden" for="document-question">Your question</label>
+        <textarea
+          id="document-question"
+          name="question"
+          [(ngModel)]="question"
+          maxlength="4000"
+          rows="4"
+          placeholder="What would you like to find out?"
+          [disabled]="asking()"></textarea>
+        <div class="question-actions">
+          <span>{{ question.length }} / 4000</span>
+          <button type="submit" [disabled]="asking() || !question.trim() || question.length > 4000">
+            <span>{{ asking() ? 'Searching…' : 'Ask question' }}</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <p class="status-message success" *ngIf="notice()" role="status">{{ notice() }}</p>
+  <p class="status-message error" *ngIf="error()" role="alert">{{ error() }}</p>
+
+  <section class="answer-section" *ngIf="result() as response" aria-live="polite">
+    <div class="answer-heading">
+      <div>
+        <p class="eyebrow">RESPONSE</p>
+        <h2>From your documents</h2>
+      </div>
+    </div>
+    <p class="answer-text">{{ response.answer }}</p>
+
+    <div class="sources" *ngIf="response.sources?.length">
+      <h3>Retrieved passages</h3>
+      <details class="source-item" *ngFor="let source of response.sources">
+        <summary>
+          <span>{{ source.fileName }} <span class="chunk-label">· chunk {{ source.chunkIndex }}</span></span>
+          <span class="source-score">{{ source.score | number: '1.2-2' }}</span>
+        </summary>
+        <p>{{ source.text }}</p>
+      </details>
+    </div>
+  </section>
+</section>
